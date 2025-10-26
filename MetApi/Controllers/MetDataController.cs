@@ -14,6 +14,14 @@ namespace MetApi.Controllers;
 public sealed class MetDataController(MetHttpService client) : ControllerBase
 {
     /// <summary>
+    /// Returns TRUE if endpoint can be reached.
+    /// </summary>
+    /// <returns>true</returns>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult<bool> Ping() => true;
+
+    /// <summary>
     /// Publishes a strongly-typed dataset for parameters Gust wind and Air temperature with observation headers Date and Station name.
     /// </summary>
     /// <param name="period">0 = None, 1 = LatestHour, 2 = LatestDay</param>
@@ -26,7 +34,7 @@ public sealed class MetDataController(MetHttpService client) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     // ThoBa note: Problem() result produced via exception handler middleware!
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<MetDatasetRow[]>> GetWindDataset(PeriodFilter period, string? station)
+    public async Task<ActionResult<MetDatasetRow[]>> GetWindDataset(PeriodFilter period, string? station = null)
     {
         List<MetDatasetRow> dataset = await client.GetDatasetAsync(period, station).ConfigureAwait(false);
         if (dataset is null || dataset.Count < 1)

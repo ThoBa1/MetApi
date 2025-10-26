@@ -9,9 +9,13 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // TODO ThoBa: add delegating handler for outgoing HTTP requests to MET API (external api's usually require keys or tokens).
 builder.Services.AddHttpClient<MetHttpService>();
 
-builder.Services.AddCors(o => {
-    o.AddDefaultPolicy(policy => {
-        policy.WithOrigins("https://localhost:7188", "http://localhost:5090").AllowAnyHeader().AllowAnyMethod();
+// TODO ThoBa: configure cors origins and allowed header/methods according to specs (in dev allow all headers/methods and
+// define origins for possible front-end app access).
+builder.Services.AddCors(o =>
+{
+    o.AddDefaultPolicy(policy =>
+    {
+        policy.WithOrigins("https://localhost:7200").AllowAnyHeader().AllowAnyMethod();
     });
 });
 
@@ -76,7 +80,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Meteorological Datasets API",
         Version = "0.1.0",
-        Description = "This API provides strongly-typed datasets from SMHI open data api."
+        Description = "This API provides strongly-typed datasets from SMHI open-data api."
     });
     options.CustomOperationIds(e => $"{e.ActionDescriptor.RouteValues["controller"]}{e.ActionDescriptor.RouteValues["action"]}");
     // Set the comments path for the Swagger JSON and UI.
@@ -106,3 +110,10 @@ app.UseAuthorization();
 app.MapControllers();
 
 await app.RunAsync().ConfigureAwait(false);
+
+
+// ThoBa note: declaring a partial Program entry point class is required for the AspNetcore.Mvc.Testing
+// package to work correctly (deps.json file is not copied otherwise and entry point cannot be found)!
+#if DEBUG
+public partial class Program { }
+#endif

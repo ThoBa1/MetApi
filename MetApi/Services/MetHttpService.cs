@@ -183,10 +183,8 @@ public sealed class MetHttpService
         }
         string periodRoute = GetPeriodRoute(period);
         // Retrieve gust wind and air temperature data in parallel.
-        Task<HttpResponseMessage> gust = _client.GetAsync(new Uri(_client.BaseAddress!,
-            $"parameter/21/{stationRoute}/period/{periodRoute}/data.json"));
-        Task<HttpResponseMessage> temp = _client.GetAsync(new Uri(_client.BaseAddress!,
-            $"parameter/1/{stationRoute}/period/{periodRoute}/data.json"));
+        Task<HttpResponseMessage> gust = _client.GetAsync($"parameter/21/{stationRoute}/period/{periodRoute}/data.json");
+        Task<HttpResponseMessage> temp = _client.GetAsync($"parameter/1/{stationRoute}/period/{periodRoute}/data.json");
         HttpResponseMessage[] results = await Task.WhenAll(gust, temp).ConfigureAwait(false);
         List<MetDatasetRow> dataset = [];
         // ThoBa note: for certain stations, not all parameters may be available so do not use EnsureSuccessStatusCode
