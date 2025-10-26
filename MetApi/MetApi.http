@@ -7,8 +7,14 @@ MET-API-KEY: 2B4851FB-8ABC-4CAC-A230-562033BDD237
 
 ###
 
+# Get dataset for specific station with values for latest-hour
+GET {{MetApi_HostAddress}}/api/MetData/GetWindDataset/1/188790
+Accept: application/json
+MET-API-KEY: 2B4851FB-8ABC-4CAC-A230-562033BDD237
+
+###
 
 # Get dataset for all stations with values for latest-hour
-GET {{MetApi_HostAddress}}/api/MetData/GetWindDataset/2
+GET {{MetApi_HostAddress}}/api/MetData/GetWindDataset/1
 Accept: application/json
 MET-API-KEY: 2B4851FB-8ABC-4CAC-A230-562033BDD237

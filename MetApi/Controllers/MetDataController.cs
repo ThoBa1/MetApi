@@ -11,7 +11,7 @@ namespace MetApi.Controllers;
 [ApiController]
 [Produces("application/json")]
 [Route("api/[controller]/[action]")]
-public sealed class MetDataController(ILogger<MetDataController> logger, MetHttpService client) : ControllerBase
+public sealed class MetDataController(MetHttpService client) : ControllerBase
 {
     /// <summary>
     /// Publishes a strongly-typed dataset for parameters Gust wind and Air temperature with observation headers Date and Station name.

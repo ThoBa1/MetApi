@@ -32,7 +32,7 @@ internal sealed class ApiKeyAuthHandler(IOptionsMonitor<ApiKeyOptions> options, 
             return Task.FromResult(AuthenticateResult.NoResult());
         }
         // Get the sent-in API key from header.
-        if (!Context.Request.Headers.TryGetValue(ApiKeyOptions.NAME_HEADER, out StringValues apiKeyHeader))
+        if (!Context.Request.Headers.TryGetValue(ApiKeyOptions.HeaderName, out StringValues apiKeyHeader))
         {
             return Task.FromResult(AuthenticateResult.Fail("API Key missing!"));
         }
@@ -42,8 +42,8 @@ internal sealed class ApiKeyAuthHandler(IOptionsMonitor<ApiKeyOptions> options, 
             return Task.FromResult(AuthenticateResult.Fail("API Key invalid!"));
         }
         // TODO ThoBa: add app specific (role-based?) claims as given by app specs!
-        ClaimsIdentity identity = new([new Claim("ApiKey", "valid-key")], Options.Scheme);
-        AuthenticationTicket ticket = new(new(identity), Options.Scheme);
+        ClaimsIdentity identity = new([new Claim("ApiKey", "valid-key")], ApiKeyOptions.Scheme);
+        AuthenticationTicket ticket = new(new(identity), ApiKeyOptions.Scheme);
 
         return Task.FromResult(AuthenticateResult.Success(ticket));
     }
@@ -51,15 +51,12 @@ internal sealed class ApiKeyAuthHandler(IOptionsMonitor<ApiKeyOptions> options, 
 
 internal sealed class ApiKeyOptions : AuthenticationSchemeOptions
 {
-    internal const string SCHEMA_DEFAULT = "Met_Api_Key";
-    internal const string NAME_HEADER = "MET-API-KEY";
+    public static string Scheme => "Met_Api_Key";
 
-    public string Scheme => SCHEMA_DEFAULT;
-
-    public string AuthenticationType = SCHEMA_DEFAULT;
+    public string AuthenticationType = Scheme;
 
     /// <summary>
     /// Name of the request header that transports the API key.
     /// </summary>
-    public string HeaderName => NAME_HEADER;
+    public static string HeaderName => "MET-API-KEY";
 }

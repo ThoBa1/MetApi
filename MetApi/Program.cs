@@ -15,8 +15,8 @@ builder.Services.AddCors(o => {
     });
 });
 
-builder.Services.AddAuthentication(ApiKeyOptions.SCHEMA_DEFAULT)
-    .AddScheme<ApiKeyOptions, ApiKeyAuthHandler>(ApiKeyOptions.SCHEMA_DEFAULT, null);
+builder.Services.AddAuthentication(ApiKeyOptions.Scheme)
+    .AddScheme<ApiKeyOptions, ApiKeyAuthHandler>(ApiKeyOptions.Scheme, null);
 
 // TODO ThoBa: add authorization policies if needed!
 
@@ -26,7 +26,7 @@ builder.Services.AddRateLimiter(options =>
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
     {
         // Limit by API key (if provided), else by IP address.
-        string key = httpContext.Request.Headers.TryGetValue(ApiKeyOptions.NAME_HEADER, out StringValues apiKey)
+        string key = httpContext.Request.Headers.TryGetValue(ApiKeyOptions.HeaderName, out StringValues apiKey)
             ? apiKey.ToString() : httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
         {
@@ -54,7 +54,7 @@ builder.Services.AddSwaggerGen(options =>
     options.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme
     {
         In = ParameterLocation.Header,
-        Name = ApiKeyOptions.NAME_HEADER,
+        Name = ApiKeyOptions.HeaderName,
         Type = SecuritySchemeType.ApiKey,
         Description = "Please provide your API key..."
     });
